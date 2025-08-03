@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NovaSeek</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Roboto', sans-serif;
+      margin: 0; padding: 0;
+      background: #0a0a1a;
+      color: #eee;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      background-size: cover;
+      background-position: center center;
+      transition: background 0.6s ease;
+    }
+    header {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 2.8rem;
+      background: linear-gradient(90deg, #a178ff, #70c3ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      user-select: none;
+      letter-spacing: 0.08em;
+    }
+
+    /* Auth Button */
+    #authButton {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7050ff, #512ecc);
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+      position: relative;
+      transition: background 0.3s;
+      box-shadow: 0 0 8px #7050ffaa;
+    }
+    #authButton:hover {
+      background: linear-gradient(135deg, #512ecc, #7050ff);
+      box-shadow: 0 0 12px #7050ffdd;
+    }
+    #authButton img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* Auth Popup */
+    #authPopup {
+      position: absolute;
+      top: 60px;
+      right: 0;
+      background: rgba(18, 18, 38, 0.95);
+      border-radius: 14px;
+      padding: 24px 28px;
+      width: 320px;
+      box-shadow: 0 8px 24px rgba(50,50,90,0.8);
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 1100;
+      color: #ddd;
+      font-size: 0.95rem;
+      user-select: none;
+    }
+    #authPopup.active {
+      display: flex;
+      animation: fadeInScale 0.3s ease forwards;
+    }
+    @keyframes fadeInScale {
+      0% {opacity: 0; transform: scale(0.85);}
+      100% {opacity: 1; transform: scale(1);}
+    }
+
+    #authPopup input[type="email"],
+    #authPopup input[type="password"],
+    #authPopup input[type="text"] {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      outline: none;
+      width: 100%;
+      background: #1c1c40;
+      color: #eee;
+      box-shadow: inset 0 0 6px #7050ff66;
+      transition: box-shadow 0.3s;
+    }
+    #authPopup input[type="email"]:focus,
+    #authPopup input[type="password"]:focus,
+    #authPopup input[type="text"]:focus {
+      box-shadow: inset 0 0 8px #a178ffcc;
+    }
+    #authPopup button {
+      background: linear-gradient(135deg, #7050ff, #512ecc);
+      border: none;
+      padding: 12px 0;
+      border-radius: 12px;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      box-shadow: 0 0 10px #7050ffcc;
+      transition: background 0.3s, box-shadow 0.3s;
+      user-select: none;
+    }
+    #authPopup button:hover {
+      background: linear-gradient(135deg, #512ecc, #7050ff);
+      box-shadow: 0 0 14px #7050ffee;
+    }
+    #authPopup .switch-mode {
+      background: transparent;
+      color: #a0a0c7;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-align: center;
+      cursor: pointer;
+      margin-top: 6px;
+      user-select: none;
+      letter-spacing: 0.02em;
+      transition: color 0.3s;
+    }
+    #authPopup .switch-mode:hover {
+      color: #d1d1ff;
+      text-decoration: underline;
+    }
+    #authPopup small {
+      color: #8888aa;
+      font-size: 0.82rem;
+      text-align: center;
+      user-select: none;
+    }
+
+    /* Search Box */
+    .search-box {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .search-box input[type="text"] {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: none;
+      font-size: 1.15rem;
+      outline: none;
+      background: #1c1c40;
+      color: #eee;
+      box-shadow: inset 0 0 8px #7050ff99;
+      transition: box-shadow 0.3s;
+    }
+    .search-box input[type="text"]:focus {
+      box-shadow: inset 0 0 12px #a178ffcc;
+    }
+    .search-box button {
+      background: linear-gradient(135deg, #7050ff, #512ecc);
+      border: none;
+      padding: 0 22px;
+      border-radius: 14px;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1.15rem;
+      box-shadow: 0 0 12px #7050ffcc;
+      transition: background 0.3s, box-shadow 0.3s;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-box button:hover {
+      background: linear-gradient(135deg, #512ecc, #7050ff);
+      box-shadow: 0 0 16px #7050ffee;
+    }
+    .search-box button:active {
+      transform: scale(0.95);
+      transition: transform 0.1s;
+    }
+
+    /* Results */
+    #results {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+      gap: 20px;
+    }
+    .item {
+      background: rgba(112, 80, 255, 0.12);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 14px #7050ff88;
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: default;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    .item:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 24px #a178ffcc;
+    }
+    .item img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: #333;
+      filter: drop-shadow(0 0 2px #7050ffaa);
+      transition: filter 0.3s;
+    }
+    .item-content {
+      padding: 12px 16px 16px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #ddd;
+    }
+    .item-content h3 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+      user-select: text;
+    }
+    .item-content p {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.3;
+      color: #bbb;
+      user-select: text;
+    }
+    .item-content small {
+      color: #aaa;
+      font-size: 0.82rem;
+      font-style: italic;
+      margin-top: auto;
+      user-select: text;
+    }
+
+    /* Background toggle button */
+    .background-toggle {
+      margin-top: 36px;
+      background: linear-gradient(135deg, #7050ff, #512ecc);
+      border: none;
+      padding: 14px 26px;
+      border-radius: 24px;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 0 14px #7050ffcc;
+      transition: background 0.3s, box-shadow 0.3s;
+      user-select: none;
+      max-width: 960px;
+      width: 100%;
+      max-width: 240px;
+    }
+    .background-toggle:hover {
+      background: linear-gradient(135deg, #512ecc, #7050ff);
+      box-shadow: 0 0 20px #7050ffee;
+    }
+    .background-toggle:active {
+      transform: scale(0.95);
+      transition: transform 0.1s;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .search-box {
+        flex-direction: column;
+      }
+      .search-box button {
+        width: 100%;
+      }
+      #authPopup {
+        right: auto;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90vw;
+        max-width: 320px;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">NovaSeek</div>
+    <button id="authButton" title="登入/註冊">登入</button>
+
+    <div id="authPopup" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="authTitle"></div>
+  </header>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="輸入關鍵字..." onkeydown="handleKey(event)" autocomplete="off" />
+    <button id="searchBtn" title="搜尋">🔍</button>
+    <button id="voiceBtn" title="語音搜尋">🎤</button>
+  </div>
+
+  <div id="results"></div>
+
+  <button class="background-toggle" title="切換背景">切換背景</button>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+
+  <script>
+    // Firebase config - 請改成你自己的
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7K4x1Di_xUaVt7MF08LfumJxc10dqa3c",
+      authDomain: "sample-firebase-ai-app-df21b.firebaseapp.com",
+      projectId: "sample-firebase-ai-app-df21b",
+      storageBucket: "sample-firebase-ai-app-df21b.appspot.com",
+      messagingSenderId: "762970139210",
+      appId: "1:762970139210:web:149e9ab5e9593a484cd4b3"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    const authButton = document.getElementById('authButton');
+    const authPopup = document.getElementById('authPopup');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const resultsDiv = document.getElementById('results');
+
+    let isPopupOpen = false;
+    let isLoginMode = true;
+    let showingForgotPassword = false;
+
+    // 假資料示範 (正常應該改成從 Firestore 或伺服器查詢)
+    const data = [
+   // 動漫
+      { name: "火影忍者", info: "經典忍者動漫", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/9/94/NarutoCoverTankobon1.jpg" },
+      { name: "鬼滅之刃", info: "炭治郎和妹妹的故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/3/3a/Kimetsu_no_Yaiba_Volume_1.png" },
+      { name: "進擊的巨人", info: "巨人與人類的戰爭", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/f/f8/Attack_on_Titan_volume_1_cover.jpg" },
+      { name: "海賊王", info: "尋找 One Piece 的冒險", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/2/29/One_Piece_1.png" },
+      { name: "死亡筆記本", info: "天才與死神的鬥智", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/6/6f/Death_Note_Volume_1_cover.jpg" },
+      { name: "刀劍神域", info: "虛擬世界的冒險", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/3/3e/Sword_Art_Online_light_novel_volume_1_cover.jpg" },
+      { name: "咒術迴戰", info: "術師與咒靈的戰鬥", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/0/0f/Jujutsu_Kaisen_volume_1_cover.jpg" },
+      { name: "名偵探柯南", info: "少年偵探破解案件", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/2/2d/Detective_Conan_volume_1.jpg" },
+      { name: "東京喰種", info: "人類與喰種的衝突", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/d/d2/Tokyo_Ghoul_volume_1_cover.jpg" },
+      { name: "我的英雄學院", info: "超能力英雄的故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/3/30/My_Hero_Academia_Volume_1_cover.jpg" },
+
+      // 藝人
+      { name: "周杰倫", info: "華語流行音樂巨星", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/8/82/Jay_Chou_at_2014.jpg" },
+      { name: "Ariana Grande", info: "美國流行歌手與演員", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/5/58/Ariana_Grande_2015.jpg" },
+      { name: "Taylor Swift", info: "全球暢銷美國創作歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Taylor_Swift_3_-_2019_by_Glenn_Francis.jpg" },
+      { name: "BTS 防彈少年團", info: "韓國超人氣男子團體", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/d/d3/BTS_at_the_2019_Melon_Music_Awards_%283%29.jpg" },
+      { name: "Lady Gaga", info: "美國流行歌手與演員", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Lady_Gaga_2_2010.jpg" },
+      { name: "周華健", info: "華語經典歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/9/9c/Emil_Chou_by_GIS_Li%2C_2015.jpg" },
+      { name: "張惠妹", info: "華語流行天后", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/c/cb/A-Mei_2008_07_14.jpg" },
+      { name: "Ed Sheeran", info: "英國創作歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/4/4f/Ed_Sheeran_2013.jpg" },
+      { name: "Billie Eilish", info: "美國年輕歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Billie_Eilish_2_%28cropped%29.jpg" },
+      { name: "林俊傑", info: "華語流行歌手與作曲人", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/f/f9/JJ_Lin_2012.jpg" },
+
+      // 電影
+      { name: "復仇者聯盟", info: "超級英雄大集合", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/f/f9/The_Avengers_%282012_film%29_poster.jpg" },
+      { name: "星際大戰", info: "科幻經典系列", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/8/87/StarWarsMoviePoster1977.jpg" },
+      { name: "哈利波特", info: "魔法世界冒險", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/d/d7/Harry_Potter_and_the_Sorcerer%27s_Stone_poster.jpg" },
+      { name: "指環王", info: "奇幻史詩", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/8/87/Ringstrilogyposter.jpg" },
+      { name: "復仇者聯盟：終局之戰", info: "超級英雄最終戰役", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/0/0d/Avengers_Endgame_poster.jpg" },
+      { name: "侏羅紀公園", info: "恐龍復活的故事", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/e/e7/Jurassic_Park_poster.jpg" },
+      { name: "變形金剛", info: "機器人戰爭", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/6/66/Transformers_Age_of_Extinction_poster.jpg" },
+      { name: "鐵達尼號", info: "經典愛情故事", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/2/2e/Titanic_poster.jpg" },
+      { name: "阿凡達", info: "科幻世界探險", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/b/b0/Avatar-Teaser-Poster.jpg" },
+      { name: "冰雪奇緣", info: "魔法公主的故事", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/0/05/Frozen_%282013_film%29_poster.jpg" },
+
+      // 更多動漫
+      { name: "銀魂", info: "幽默與熱血的江戶時代故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/c/c5/Gintama_cover_vol1.jpg" },
+      { name: "櫻桃小丸子", info: "日常生活搞笑漫畫", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/3/3a/Chibi_Maruko-chan_cover.jpg" },
+      { name: "魔法少女小圓", info: "黑暗魔法少女故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/a/a7/Mahou_Shoujo_Madoka_Magica_key_visual.jpg" },
+      { name: "鋼之鍊金術師", info: "鍊金術冒險故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/c/c6/FullmetalAlchemist2003.jpg" },
+      { name: "七龍珠", info: "熱血格鬥冒險", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/0/02/Dragon_Ball_manga_cover_1.jpg" },
+      { name: "幽遊白書", info: "靈界偵探冒險", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/f/fd/YuYuHakusho.jpg" },
+      { name: "妖精的尾巴", info: "魔法公會冒險故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/0/04/Fairytailcover.jpg" },
+      { name: "鋼彈", info: "機器人戰爭", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/e/e1/Gundam_cover_art.jpg" },
+      { name: "海賊王電影：狂熱行動", info: "海賊王電影版", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/7/7e/One_Piece_Film_Red_poster.jpg" },
+      { name: "黑執事", info: "黑暗幻想故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/3/3f/Black_Butler_Anime_Volume_1_DVD_Cover.jpg" },
+
+      // 更多藝人
+      { name: "周星馳", info: "香港喜劇大師", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/6/6c/Stephen_Chow_cropped.jpg" },
+      { name: "張學友", info: "華語歌神", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/7/7c/Jacky_Cheung_%282016%29.jpg" },
+      { name: "王菲", info: "華語天后", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/f/f5/Faye_Wong_2007_02.jpg" },
+      { name: "Beyoncé", info: "美國流行歌手和表演者", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/9/9a/Beyoncé_Knowles.jpg" },
+      { name: "林宥嘉", info: "華語創作歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/0/0f/Yoga_Lin_in_2015_2.jpg" },
+      { name: "Selena Gomez", info: "美國歌手與演員", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/4/4a/Selena_Gomez_2019.jpg" },
+      { name: "陳奕迅", info: "華語流行歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/e/ea/EasonChan2006.jpg" },
+      { name: "Bruno Mars", info: "美國歌手與製作人", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/6/66/Bruno_Mars_2010.jpg" },
+      { name: "蔡依林", info: "華語流行歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/3/38/Jolin_Tsai_2018.jpg" },
+      { name: "Kanye West", info: "美國饒舌歌手與製作人", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/8/87/Kanye_West_at_the_2009_MTV_Video_Music_Awards_2.jpg" },
+
+      // 更多電影
+      { name: "蝙蝠俠：黑暗騎士", info: "經典超級英雄電影", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/8/8a/Dark_Knight.jpg" },
+      { name: "駭客任務", info: "科幻經典電影", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/c/c1/The_Matrix_Poster.jpg" },
+      { name: "星際穿越", info: "太空探險電影", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/b/bc/Interstellar_film_poster.jpg" },
+      { name: "蜘蛛人：新宇宙", info: "動畫超級英雄電影", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/f/f9/Spider-Man_Into_the_Spider-Verse_poster.jpg" },
+      { name: "奇異博士", info: "漫威魔法英雄", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/0/0d/Doctor_Strange_poster.jpg" },
+      { name: "星際大戰：原力覺醒", info: "星戰系列續集", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/7/7f/Star_Wars_The_Force_Awakens_Theatrical_Poster.jpg" },
+      { name: "冰與火之歌：權力遊戲", info: "史詩奇幻劇集", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/d/d8/Game_of_Thrones_Season_8.jpg" },
+      { name: "黑豹", info: "漫威非洲超級英雄", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/9/9f/Black_Panther_film_poster.jpg" },
+      { name: "侏羅紀世界", info: "恐龍復活冒險", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/e/e7/Jurassic_World_poster.jpg" },
+      { name: "玩具總動員", info: "經典動畫電影", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/1/13/Toy_Story.jpg" },
+
+      // 遊戲
+      { name: "英雄聯盟", info: "多人線上戰鬥競技場", category: "遊戲", image: "https://upload.wikimedia.org/wikipedia/en/7/77/League_of_Legends_logo.png" },
+      { name: "魔獸世界", info: "大型多人線上角色扮演", category: "遊戲", image: "https://upload.wikimedia.org/wikipedia/en/9/97/World_of_Warcraft_logo.jpg" },
+      { name: "寶可夢", info: "捕捉與戰鬥的遊戲系列", category: "遊戲", image: "https://upload.wikimedia.org/wikipedia/en/0/0b/Pokemon_logo.svg" }
+    ];
+
+    // 顯示搜尋結果
+    function renderResults(items) {
+      resultsDiv.innerHTML = "";
+      if (items.length === 0) {
+        // 沒輸入關鍵字時不要顯示「找不到」訊息
+        if (searchInput.value.trim().length === 0) return;
+        const noData = document.createElement("div");
+        noData.style.color = "#8888aa";
+        noData.style.textAlign = "center";
+        noData.style.marginTop = "32px";
+        noData.textContent = "找不到相關資料";
+        resultsDiv.appendChild(noData);
+        return;
+      }
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "item";
+        card.innerHTML = `
+          <img src="${item.img}" alt="${item.title}" onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'" />
+          <div class="item-content">
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+            <small>ID: ${item.id}</small>
+          </div>
+        `;
+        resultsDiv.appendChild(card);
+      });
+    }
+
+    // 搜尋功能（此處示範用靜態資料）
+    function doSearch() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      if (keyword.length === 0) {
+        resultsDiv.innerHTML = ""; // 無輸入就清空結果
+        return;
+      }
+      // 簡單關鍵字比對
+      const filtered = data.filter(d => d.title.toLowerCase().includes(keyword) || d.desc.toLowerCase().includes(keyword));
+      renderResults(filtered);
+    }
+
+    // Enter 鍵觸發搜尋
+    function handleKey(e) {
+      if (e.key === "Enter") {
+        doSearch();
+      }
+    }
+
+    searchBtn.addEventListener('click', doSearch);
+
+    // 語音搜尋
+    voiceBtn.addEventListener('click', () => {
+      if (!('webkitSpeechRecognition' in window)) {
+        alert('您的瀏覽器不支援語音辨識');
+        return;
+      }
+      const recognition = new webkitSpeechRecognition();
+      recognition.lang = 'zh-TW';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.start();
+      recognition.onresult = event => {
+        const transcript = event.results[0][0].transcript;
+        searchInput.value = transcript;
+        doSearch();
+      };
+      recognition.onerror = () => {
+        alert('語音辨識發生錯誤，請再試一次');
+      };
+    });
+
+    // 背景切換（示意）
+    const backgrounds = [
+      "url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1280&q=80')",
+      "url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1280&q=80')",
+      "url('https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=1280&q=80')",
+      "url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1280&q=80')",
+      "url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1280&q=80')"
+    ];
+    let bgIndex = 0;
+    const bgBtn = document.querySelector('.background-toggle');
+    function changeBackground() {
+      bgIndex = (bgIndex + 1) % backgrounds.length;
+      document.body.style.backgroundImage = backgrounds[bgIndex];
+    }
+    bgBtn.addEventListener('click', changeBackground);
+
+    // Firebase Auth 部分
+
+    // 更新登入按鈕外觀
+    function updateAuthButton(user) {
+      if (user) {
+        if (user.photoURL) {
+          authButton.innerHTML = `<img src="${user.photoURL}" alt="User photo" />`;
+        } else if (user.displayName) {
+          authButton.textContent = user.displayName[0].toUpperCase();
+        } else if (user.email) {
+          authButton.textContent = user.email[0].toUpperCase();
+        } else {
+          authButton.textContent = "U";
+        }
+        authButton.title = "點擊查看帳號選項";
+      } else {
+        authButton.textContent = "登入";
+        authButton.title = "點擊登入或註冊";
+      }
+    }
+
+    // 顯示或隱藏登入/註冊框
+    function openAuthPopup() {
+      isPopupOpen = true;
+      authPopup.classList.add('active');
+      renderAuthForm();
+      authPopup.focus();
+    }
+    function closeAuthPopup() {
+      isPopupOpen = false;
+      authPopup.classList.remove('active');
+    }
+
+    authButton.addEventListener('click', e => {
+      e.stopPropagation();
+      if (isPopupOpen) closeAuthPopup();
+      else openAuthPopup();
+    });
+    document.addEventListener('click', () => {
+      if (isPopupOpen) closeAuthPopup();
+    });
+    authPopup.addEventListener('click', e => e.stopPropagation());
+
+    // 目前用戶狀態改變時更新UI
+    auth.onAuthStateChanged(user => {
+      updateAuthButton(user);
+      if (!user) {
+        // 登出後重置狀態
+        isLoginMode = true;
+        showingForgotPassword = false;
+      }
+      if (isPopupOpen) renderAuthForm();
+    });
+
+    // 切換登入與註冊模式
+    function switchMode(toLogin) {
+      showingForgotPassword = false;
+      isLoginMode = toLogin;
+      renderAuthForm();
+    }
+
+    // 顯示忘記密碼表單
+    function showForgotPassword() {
+      showingForgotPassword = true;
+      renderAuthForm();
+    }
+    // 返回登入/註冊表單
+    function hideForgotPassword() {
+      showingForgotPassword = false;
+      renderAuthForm();
+    }
+
+    // 渲染登入/註冊/忘記密碼表單
+    function renderAuthForm() {
+      if (auth.currentUser) {
+        authPopup.innerHTML = `
+          <div><strong id="authTitle">使用者資訊</strong></div>
+          <div style="margin: 16px 0; font-weight: 600; font-size: 1.1rem; text-align:center;">
+            歡迎，${auth.currentUser.displayName || auth.currentUser.email}
+          </div>
+          <button onclick="logout()">登出</button>
+        `;
+        return;
+      }
+      if (showingForgotPassword) {
+        authPopup.innerHTML = `
+          <div><strong id="authTitle">忘記密碼</strong></div>
+          <input type="email" id="resetEmail" placeholder="請輸入註冊用的 Email" autocomplete="email" />
+          <button onclick="sendPasswordReset()">發送重設郵件</button>
+          <div class="switch-mode" onclick="hideForgotPassword()">返回登入</div>
+        `;
+        return;
+      }
+      if (isLoginMode) {
+        authPopup.innerHTML = `
+          <div><strong id="authTitle">登入 NovaSeek</strong></div>
+          <input type="email" id="email" placeholder="Email" autocomplete="username" />
+          <input type="password" id="password" placeholder="密碼" autocomplete="current-password" />
+          <button onclick="login()">登入</button>
+          <div class="switch-mode" onclick="switchMode(false)">還沒有帳號？註冊</div>
+          <div class="switch-mode" onclick="showForgotPassword()">忘記密碼？</div>
+          <small>使用 Firebase Email/Password 登入</small>
+        `;
+      } else {
+        authPopup.innerHTML = `
+          <div><strong id="authTitle">註冊 NovaSeek</strong></div>
+          <input type="text" id="name" placeholder="姓名" autocomplete="name" />
+          <input type="email" id="email" placeholder="Email" autocomplete="email" />
+          <input type="password" id="password" placeholder="密碼 (至少6字元)" autocomplete="new-password" />
+          <button onclick="register()">註冊</button>
+          <div class="switch-mode" onclick="switchMode(true)">已有帳號？登入</div>
+          <small>使用 Firebase Email/Password 註冊</small>
+        `;
+      }
+    }
+
+    // 註冊
+    function register() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      if (!name) {
+        alert("請輸入姓名");
+        return;
+      }
+      if (!email || !password) {
+        alert("請輸入 Email 和 密碼");
+        return;
+      }
+      if (password.length < 6) {
+        alert("密碼至少6字元");
+        return;
+      }
+      auth.createUserWithEmailAndPassword(email, password)
+        .then(userCredential => userCredential.user.updateProfile({ displayName: name }))
+        .then(() => {
+          alert("註冊成功！已自動登入");
+          closeAuthPopup();
+          updateAuthButton(auth.currentUser);
+        })
+        .catch(err => alert("註冊錯誤: " + err.message));
+    }
+
+    // 登入
+    function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      if (!email || !password) {
+        alert("請輸入 Email 和 密碼");
+        return;
+      }
+      auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+          alert("登入成功");
+          closeAuthPopup();
+          updateAuthButton(auth.currentUser);
+        })
+        .catch(err => alert("登入錯誤: " + err.message));
+    }
+
+    // 登出
+    function logout() {
+      auth.signOut()
+        .then(() => {
+          alert("已登出");
+          closeAuthPopup();
+          updateAuthButton(null);
+        })
+        .catch(err => alert("登出錯誤: " + err.message));
+    }
+
+    // 忘記密碼重設郵件
+    function sendPasswordReset() {
+      const resetEmail = document.getElementById('resetEmail').value.trim();
+      if (!resetEmail) {
+        alert("請輸入 Email");
+        return;
+      }
+      auth.sendPasswordResetEmail(resetEmail)
+        .then(() => {
+          alert("已發送重設密碼郵件，請檢查您的信箱");
+          hideForgotPassword();
+        })
+        .catch(err => alert("發送失敗: " + err.message));
+    }
+  </script>
+</body>
+</html>
+
